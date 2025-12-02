@@ -1,0 +1,435 @@
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from pyrogram import *
+from pyrogram.types import *
+from pyrogram.errors import *
+from json import loads
+import requests, random
+#jahanbot.ir
+#jahanbots
+
+
+
+
+
+
+#+++++++++ connect to client +++++++++
+api_id = "21052750"
+api_hash = "857cc5ccbb70a2e67294d038b1000805"
+app = Client("ThePurea" , api_id , api_hash)
+admins = [7025776524] #ایدی عددی ادمین
+channel = -1003104558244 #ایدی عددی کانال مقصد
+status = ["خاموش"]
+status_get_price = ["دلار"]
+edit_or_send = ["مستقیم"]
+jofti = ['خاموش']
+fonts = {"0":"𝟎","1":"𝟏","2":"𝟐","3":"𝟑","4":"𝟒","5":"𝟓","6":"𝟔","7":"𝟕","8":"𝟖","9":"𝟗"}
+
+
+
+
+
+
+
+
+
+
+
+
+
+@app.on_message(filters.user(admins) & filters.regex('(?i)^پینگ$'))
+async def ping(client, message):
+    msg_id = message.id
+    chat_id = message.chat.id
+    await app.send_message(chat_id ,f"**آروم باش حیوون**", reply_to_message_id = msg_id)
+
+
+
+
+
+
+
+
+@app.on_message(filters.user(admins) & filters.regex('(?i)^وضعیت$'))
+async def status_fuction(client, message):
+    await message.reply_text(f"""
+**وضعیت ربات : `{status[0]}`
+
+وضعیت قیمت دهی : `{status_get_price[0]}`
+
+وضعیت ارسال هم دلار هم ریال به کانال : `{jofti[0]}`
+
+وضعیت بروزرسانی قیمت بصورت `{edit_or_send[0]}` هست.**""")
+
+
+
+
+
+
+@app.on_message(filters.user(admins) & filters.regex('(?i)^راهنما$'))
+async def helper(client, message):
+    await message.reply_text(f"""**
+دستورات ربات
+
+* `وضعیت`
+* `خ/ر کردن ربات`
+* `تغییر به دلار یا ریال`
+* `تغییر ارسال مستقیم یا ادیت`
+* `خ/م کردن ارسال جفت قیمتی`
+**""")
+    
+
+
+
+
+
+
+@app.on_message(filters.user(admins) & filters.regex('(?i)^خ/ر کردن ربات$'))
+async def on_off_bot(client, message):
+    if status[0] == "خاموش":
+        status.clear()
+        status.append("روشن")
+        await message.reply_text("**ربات روشن شد.**")
+    elif status[0] == "روشن":
+        status.clear()
+        status.append("خاموش")
+        await message.reply_text("**ربات خاموش شد.**")
+
+
+
+
+
+
+@app.on_message(filters.user(admins) & filters.regex('(?i)^خ/م کردن ارسال جفت قیمتی$'))
+async def on_off_joft(client, message):
+    if jofti[0] == "خاموش":
+        jofti.clear()
+        jofti.append("روشن")
+        await message.reply_text("**ارسال جفت قیمتی ربات روشن شد.**")
+    elif jofti[0] == "روشن":
+        jofti.clear()
+        jofti.append("خاموش")
+        await message.reply_text("**ارسال جفت قیمتی ربات خاموش شد.**")
+
+
+
+
+
+
+
+@app.on_message(filters.user(admins) & filters.regex('(?i)^تغییر ارسال مستقیم یا ادیت$'))
+async def edit_send(client, message):
+    if edit_or_send[0] == "مستقیم":
+        edit_or_send.clear()
+        edit_or_send.append("ادیت")
+        await message.reply_text("**وضعیت ربات به ادیت اخرین پیام کانال قرار گرفت.**")
+    elif edit_or_send[0] == "ادیت":
+        edit_or_send.clear()
+        edit_or_send.append("مستقیم")
+        await message.reply_text("**وضعیت ربات به ارسال مستقیم قیمت به کانال قرار گرفت.**")
+
+
+
+
+
+
+
+
+@app.on_message(filters.user(admins) & filters.regex('(?i)^تغییر به دلار یا ریال$'))
+async def change_usdt_to_rls(client, message):
+    if status_get_price[0] == "دلار":
+        status_get_price.clear()
+        status_get_price.append("ریال")
+        await message.reply_text("**از الان به بعد قیمت ها به صورت `ریال` به کانال ارسال میشوند.**")
+    elif status_get_price[0] == "ریال":
+        status_get_price.clear()
+        status_get_price.append("دلار")
+        await message.reply_text("**از الان به بعد قیمت ها به صورت `دلار` به کانال ارسال میشوند.**")
+
+
+
+
+
+
+
+async def send_price_dollar():
+    headers = requests.utils.default_headers()
+    headers['User-Agent'] = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/56.0.2924.87 Safari/537.36'
+    r = requests.get("https://api.nobitex.ir/market/stats?srcCurrency=btc,usdt,trx,eth,ton,doge,bnb&dstCurrency=usdt", headers=headers)
+    b = loads(r.text)
+    btc = b["stats"]["btc-usdt"]["latest"]
+    btc = btc.translate(str.maketrans(fonts))
+    trx = b["stats"]["trx-usdt"]["latest"]
+    trx = trx.translate(str.maketrans(fonts))
+    eth = b["stats"]["eth-usdt"]["latest"]
+    eth = eth.translate(str.maketrans(fonts))
+    ton = b["stats"]["ton-usdt"]["latest"]
+    ton = ton.translate(str.maketrans(fonts))
+    doge = b["stats"]["doge-usdt"]["latest"]
+    doge = doge.translate(str.maketrans(fonts))
+    bnb = b["stats"]["bnb-usdt"]["latest"]
+    bnb = bnb.translate(str.maketrans(fonts))
+    rr = requests.get("https://api.nobitex.ir/market/stats?srcCurrency=btc,usdt,trx,eth,ton,doge,bnb&dstCurrency=rls", headers=headers)
+    bb = loads(rr.text)
+    usdt = str(int(bb["stats"]["usdt-rls"]["latest"]) / int(10)).split(".")[0]
+    usdt = usdt.translate(str.maketrans(fonts))
+    text = f"""**
+💸 قیمت تتر (USDT) : {usdt} تومان
+
+
+🔶🔸هفت رمز ارز برتر🔸🔶
+
+
+————————
+
+𝐁𝐈𝐓𝐂𝐎𝐈𝐍
+
+${btc} 💸
+————————
+ 
+𝐁𝐍𝐁
+
+${bnb} 💸
+————————
+
+𝐓𝐫𝐨𝐧
+
+${trx} 💸
+————————
+
+𝐓𝐎𝐍
+
+${ton} 💸
+————————
+
+𝐃𝐎𝐆𝐄
+
+${doge} 💸
+————————
+
+𝐄𝐭𝐡𝐞𝐫𝐞𝐮𝐦
+
+${eth} 💸
+————————
+
+
+𝐏𝐑𝐈𝐂𝐄 𝐈𝐍 𝐃𝐨𝐥𝐥𝐚𝐫 | قیمت بصورت دلار
+**"""
+    if edit_or_send[0] == 'مستقیم':
+        await app.send_message(channel, text)
+    elif edit_or_send[0] == 'ادیت':
+        async for message in app.get_chat_history(channel):
+            id = message.id
+            await app.edit_message_text(channel, id, text)
+            break
+    
+    
+            
+
+
+
+
+
+
+async def send_joft_price():
+    headers = requests.utils.default_headers()
+    headers['User-Agent'] = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/56.0.2924.87 Safari/537.36'
+    r = requests.get("https://api.nobitex.ir/market/stats?srcCurrency=btc,usdt,trx,eth,ton,doge,bnb&dstCurrency=usdt", headers=headers)
+    rr = requests.get("https://api.nobitex.ir/market/stats?srcCurrency=btc,usdt,trx,eth,ton,doge,bnb&dstCurrency=rls", headers=headers)
+    b = loads(r.text)
+    bb = loads(rr.text)
+    btc_usdt = b["stats"]["btc-usdt"]["latest"]
+    btc_usdt = btc_usdt.translate(str.maketrans(fonts))
+    trx_usdt = b["stats"]["trx-usdt"]["latest"]
+    trx_usdt = trx_usdt.translate(str.maketrans(fonts))
+    eth_usdt = b["stats"]["eth-usdt"]["latest"]
+    eth_usdt = eth_usdt.translate(str.maketrans(fonts))
+    ton_usdt = b["stats"]["ton-usdt"]["latest"]
+    ton_usdt = ton_usdt.translate(str.maketrans(fonts))
+    doge_usdt = b["stats"]["doge-usdt"]["latest"]
+    doge_usdt = doge_usdt.translate(str.maketrans(fonts))
+    bnb_usdt = b["stats"]["bnb-usdt"]["latest"]
+    bnb_usdt = bnb_usdt.translate(str.maketrans(fonts))
+    btc_rls = str(int(bb["stats"]["btc-rls"]["latest"])  / int(10)).split(".")[0]
+    btc_rls = btc_rls.translate(str.maketrans(fonts))
+    usdt_rls = str(int(bb["stats"]["usdt-rls"]["latest"])  / int(10)).split(".")[0]
+    usdt_rls = usdt_rls.translate(str.maketrans(fonts))
+    trx_rls = str(int(bb["stats"]["trx-rls"]["latest"]) / int(10)).split(".")[0]
+    trx_rls = trx_rls.translate(str.maketrans(fonts))
+    eth_rls = str(int(bb["stats"]["eth-rls"]["latest"]) / int(10)).split(".")[0]
+    eth_rls = eth_rls.translate(str.maketrans(fonts))
+    ton_rls = str(int(bb["stats"]["ton-rls"]["latest"]) / int(10)).split(".")[0]
+    ton_rls = ton_rls.translate(str.maketrans(fonts))
+    doge_rls = str(int(bb["stats"]["doge-rls"]["latest"]) / int(10)).split(".")[0]
+    doge_rls = doge_rls.translate(str.maketrans(fonts))
+    bnb_rls = str(int(bb["stats"]["bnb-rls"]["latest"]) / int(10)).split(".")[0]
+    bnb_rls = bnb_rls.translate(str.maketrans(fonts))
+    text = f"""**
+💸 قیمت تتر (USDT) : {usdt_rls} تومان
+
+
+🔶🔸هفت رمز ارز برتر🔸🔶
+
+
+————————
+
+𝐁𝐈𝐓𝐂𝐎𝐈𝐍
+
+${btc_usdt} 💸
+{btc_rls} T
+————————
+ 
+𝐁𝐍𝐁
+
+${bnb_usdt} 💸
+{bnb_rls} T
+————————
+
+𝐓𝐫𝐨𝐧
+
+${trx_usdt} 💸
+{trx_rls} T
+————————
+
+𝐓𝐎𝐍
+
+${ton_usdt} 💸
+{ton_rls} T
+————————
+
+𝐃𝐎𝐆𝐄
+
+${doge_usdt} 💸
+{doge_rls} T
+————————
+
+𝐄𝐭𝐡𝐞𝐫𝐞𝐮𝐦
+
+${eth_usdt} 💸
+{eth_rls} T
+————————
+
+
+𝐏𝐑𝐈𝐂𝐄 𝐈𝐍 𝐃𝐨𝐥𝐥𝐚𝐫 | قیمت بصورت دلار
+𝐏𝐑𝐈𝐂𝐄 𝐈𝐍 𝐑𝐈𝐀𝐋‌ | قیمت بصورت ریال
+**"""
+    if edit_or_send[0] == 'مستقیم':
+        await app.send_message(channel, text)
+    elif edit_or_send[0] == 'ادیت':
+        async for message in app.get_chat_history(channel):
+            id = message.id
+            await app.edit_message_text(channel, id, text)
+            break
+    
+
+
+
+
+
+
+
+async def send_price_rls():
+    headers = requests.utils.default_headers()
+    headers['User-Agent'] = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/56.0.2924.87 Safari/537.36'
+    r = requests.get("https://api.nobitex.ir/market/stats?srcCurrency=btc,usdt,trx,eth,ton,doge,bnb&dstCurrency=rls", headers=headers)
+    b = loads(r.text)
+    btc = str(int(b["stats"]["btc-rls"]["latest"])  / int(10)).split(".")[0]
+    btc = btc.translate(str.maketrans(fonts))
+    usdt = str(int(b["stats"]["usdt-rls"]["latest"])  / int(10)).split(".")[0]
+    usdt = usdt.translate(str.maketrans(fonts))
+    trx = str(int(b["stats"]["trx-rls"]["latest"]) / int(10)).split(".")[0]
+    trx = trx.translate(str.maketrans(fonts))
+    eth = str(int(b["stats"]["eth-rls"]["latest"]) / int(10)).split(".")[0]
+    eth = eth.translate(str.maketrans(fonts))
+    ton = str(int(b["stats"]["ton-rls"]["latest"]) / int(10)).split(".")[0]
+    ton = ton.translate(str.maketrans(fonts))
+    doge = str(int(b["stats"]["doge-rls"]["latest"]) / int(10)).split(".")[0]
+    doge = doge.translate(str.maketrans(fonts))
+    bnb = str(int(b["stats"]["bnb-rls"]["latest"]) / int(10)).split(".")[0]
+    bnb = bnb.translate(str.maketrans(fonts))
+    text = f"""**
+💸 قیمت تتر (USDT) : {usdt} تومان
+
+
+🔶🔸هفت رمز ارز برتر🔸🔶
+
+
+————————
+
+𝐁𝐈𝐓𝐂𝐎𝐈𝐍
+
+{btc} T
+————————
+ 
+𝐁𝐍𝐁
+
+{bnb} T
+————————
+
+𝐓𝐫𝐨𝐧
+
+{btc} T
+————————
+
+𝐓𝐎𝐍
+
+{ton} T
+————————
+
+𝐃𝐎𝐆𝐄
+
+{doge} T
+————————
+
+𝐄𝐭𝐡𝐞𝐫𝐞𝐮𝐦
+
+{eth} T
+————————
+
+
+𝐏𝐑𝐈𝐂𝐄 𝐈𝐍 𝐑𝐈𝐀𝐋‌ | قیمت بصورت ریال
+**"""
+    if edit_or_send[0] == 'مستقیم':
+        await app.send_message(channel, text)
+    elif edit_or_send[0] == 'ادیت':
+        async for message in app.get_chat_history(channel):
+            id = message.id
+            await app.edit_message_text(channel, id, text)
+            break
+    
+
+
+
+
+
+
+async def send_price_to_channel():
+    if status[0] == 'روشن':
+        if jofti[0] == 'روشن':
+            await send_joft_price()
+        elif jofti[0] == 'خاموش':
+            if status_get_price[0] == 'دلار':
+                await send_price_dollar()
+            elif status_get_price[0] == 'ریال':
+                await send_price_rls()
+    elif status[0] == 'خاموش':
+        Creator = "ThePurea"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+scheduler = AsyncIOScheduler()
+scheduler.add_job(send_price_to_channel, "interval", seconds=60) #تعداد ثانیه ارسال پیام
+scheduler.start()
+app.run(print("bot runned.!"))
